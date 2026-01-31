@@ -15,21 +15,24 @@ function Questionnaires(props) {
     
 
     // event listener
-    function handleDataChange(questionIndex, e) {
+    function handleDataChange(index, e) {
         // e.preventDefault();
-        const selectedRadio =  e.target.value
-        if (selectedRadio) {
-        setselectedAnswers(previousAnswer => ({...previousAnswer, [questionIndex]: selectedRadio}))
-        
+        const selectedValue = e.target.value;
+        // find a way to prevent re-render
+        if (selectedValue) {
+            setselectedAnswers(prev => prev[index] === selectedValue ?
+                prev : 
+                {...prev, [index]: selectedValue}
+            )
         }
     };
 
 // Functions
-    function getRandomNumber(num) {
-        if (!hasRun.current) {
-            hasRun.current = true
-            return Math.floor(Math.random() * num.length + 1)
-        }
+    function getRandomNumber(length) {
+        if (hasRun.current) {
+            hasRun.current  = true
+            return Math.floor(Math.random() * length)
+        } 
     }
 
     const handleSubmit = (e) => {
@@ -48,26 +51,28 @@ function Questionnaires(props) {
 
         const incorrectAnswers = item.incorrect_answers
         const correctAnswers   = item.correct_answer
-        const incorrectAndCorrectOptions = incorrectAnswers.toSpliced(getRandomNumber(item.incorrect_answers), 0, item.correct_answer)
+        const randomNum = getRandomNumber(incorrectAnswers.length)
+        const incorrectAndCorrectOptions = incorrectAnswers.toSpliced(randomNum, 0, correctAnswers)
+        console.log(randomNum)
 
         return(
             <>
                 <h4 key={index}>{decode(item.question)}</h4>
                 <div className="answers">
                     {incorrectAndCorrectOptions.map((option, optionIndex) => {
+                        let displayColor = ''
 
-                        //if (submitted) {
+                        if (submitted) {
 
                             // if selected and not right answer => red
-                            // if selected and correct answer => green (set correct answers to green)
+                            // all correct answer => green (set correct answers to green)
                             // if not selected and not correct answer => unselected
+                            const isCorrectAnswer = option.includes(correctAnswers)
+                            //ToDO: find the wrong answer
 
-                            // const selectedAndCorrect = selectedAnswers[optionIndex].includes(correctAnswers)
-                            // const selectedAndWrong = selectedAnswers[optionIndex] !== option;
-                            // const notSelectedOption = option !== selectedAnswers[optionIndex];
-                            // console.log(correctAnswers)
-                            // displayColor= clsx({'unselected': notSelectedOption , 'correct': selectedAndCorrect, 'wrong':selectedAndWrong});
-                        //}
+                           displayColor =  clsx({'correct': isCorrectAnswer})
+                            
+                        }
 
                        return(
                             <label key={optionIndex} className='radio '>
@@ -79,7 +84,7 @@ function Questionnaires(props) {
                                     required
                                     onChange={(e) => handleDataChange(index, e)}
                                 />
-                            <span className={`select-answers`}>{decode(option)}</span>
+                            <span className={`select-answers ${displayColor}`}>{decode(option)}</span>
                             </label>
                         ) 
                     })}
