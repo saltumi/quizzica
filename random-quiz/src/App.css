@@ -60,15 +60,19 @@
   color:#293264;
 }
 
-.main-page > button, form > button {
+button {
   background-color: #4D5B9E;
-  width: 193px;
-  height: 52px;
-  border-radius: 15px;
+  width: auto;
+  height: 30px;
+  border-radius: 10px;
   color: #F5F7FB;
-  font-size: 1.125rem;
+  font-size: 0.75rem;
+}
+
+.main-page > button, form > button {
   margin: auto;
   align-items: center;
+  justify-content: center;
 }
 
 .quiz-page {
@@ -117,21 +121,21 @@ form > h4 {
   border-color: #D6DBF5;
 }
 
-.correct{
-  background-color: #94D7A2;
+.correct {
+  background-color: #94D7A2 !important;
   border: none;
   font-weight: 300;
 }
 
-.wrong{
-  background-color: #F8BCBC;
+.wrong {
+  background-color: #F8BCBC !important;
   border: none;
   font-weight: 300;
 }
 
-.unselected {
+.other-anwers {
   border: 0.79px solid #4D5B9E;
-  font-weight: 300;
+  font-weight: 100;
 }
 .border-line {
   border: 0.8px solid #DBDEF0;
@@ -142,6 +146,12 @@ form > h4 {
   display: flex;
   gap: 1rem;
   align-items: center;
+}
+.play-again {
+  margin: 1rem;
+  color: #293264;
+  font-size: 0.8rem;
+  font-weight: bold;
 }
 
 

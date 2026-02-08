@@ -1,5 +1,5 @@
 import { decode } from 'he'
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 
 function Questionnaires(props) {
@@ -10,15 +10,13 @@ function Questionnaires(props) {
 
     // derived properties
     const results = props.results
-    const hasRun = useRef(false)
-    let displayColor = ``
+    let score = 0
     
-
     // event listener
-    function handleDataChange(index, e) {
+    function handleDataChange(index, e){
         // e.preventDefault();
-        const selectedValue = e.target.value;
-        // find a way to prevent re-render
+        const selectedValue = e.target.value
+        
         if (selectedValue) {
             setselectedAnswers(prev => prev[index] === selectedValue ?
                 prev : 
@@ -27,34 +25,35 @@ function Questionnaires(props) {
         }
     };
 
-// Functions
-    function getRandomNumber(length) {
-        if (hasRun.current) {
-            hasRun.current  = true
-            return Math.floor(Math.random() * length)
-        } 
-    }
-
     const handleSubmit = (e) => {
         e.preventDefault()
 
-        setSubmitted(true)
-        
-        // check selectedAnswers key value is included in the array 
-        // const getCorrectAnswers= Object.entries(selectedAnswers).some(([index, value]) =>{
-        //     return correctAnswers[index] === value;
-            // correctAnswer = clsx(unselected, {correct, isCorrectAnswer, wrong:!isCorrectAnswer})
-        // })
+        setSubmitted(true)    
+    }
+
+    const handlePlayAgain = () => {
+        setselectedAnswers={}
+        setSubmitted = false
+        score = 0
+        results = []
+       //TODO: navigate to home
+       return <App />
     }
 
     const questionElement = results.map((item, index) => {
 
+        // const incorrectAndCorrectOptions = incorrectAnswers.toSpliced(randomNum, 0, correctAnswers)
         const incorrectAnswers = item.incorrect_answers
         const correctAnswers   = item.correct_answer
-        const randomNum = getRandomNumber(incorrectAnswers.length)
-        const incorrectAndCorrectOptions = incorrectAnswers.toSpliced(randomNum, 0, correctAnswers)
-        console.log(randomNum)
+        
+        const incorrectAndCorrectOptions = useMemo(() => {
 
+            const randomNum = Math.floor(Math.random() * incorrectAnswers.length + 1)
+
+            return incorrectAnswers.toSpliced(randomNum, 0, correctAnswers)
+
+        },[item])
+       
         return(
             <>
                 <h4 key={index}>{decode(item.question)}</h4>
@@ -67,10 +66,22 @@ function Questionnaires(props) {
                             // if selected and not right answer => red
                             // all correct answer => green (set correct answers to green)
                             // if not selected and not correct answer => unselected
+                            // const isSelected = selectedAnswers.includes(option)
                             const isCorrectAnswer = option.includes(correctAnswers)
-                            //ToDO: find the wrong answer
+                            // what makes a wrong answer
+                            // 1. when current selected and is not correct 
+                            //  -> isSelectedOption the selectedAnswers value at index the same as the option
+                            //  -> isSelectedOption and is not the correct answer
+                            const isSelectedOption = selectedAnswers[index] === option
+                            const isWrongAnswer = isSelectedOption && !isCorrectAnswer
 
-                           displayColor =  clsx({'correct': isCorrectAnswer})
+                            // 1. unselected options and not correct
+                            const unselectedWrong = !isSelectedOption && !isCorrectAnswer
+                            if (isSelectedOption && isCorrectAnswer ) {
+                                score++
+                            }
+
+                           displayColor =  clsx({'correct': isCorrectAnswer, 'wrong': isWrongAnswer, 'other-anwers':unselectedWrong })
                             
                         }
 
@@ -100,8 +111,14 @@ function Questionnaires(props) {
         <>
          {questionElement}
         </>
-     <button onClick={handleSubmit}>Check answers</button>
-    
+        ${submitted ? 
+            <div >
+                <label className='play-again'>${`You scored ${score}/${results.length} correct answers`}</label> 
+                <button onClick={handlePlayAgain}>Play again</button>
+            </div>
+                    :
+            <button onClick={handleSubmit}>Check answers</button>
+        }
     </form>
     )
 }
