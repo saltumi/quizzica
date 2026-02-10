@@ -30,13 +30,13 @@ const handleQuiz = async () => {
 
 };
 
-  function renderStartQuiz() {
-       console.log(responseData.results)
-       const results = responseData.results;
-       
-      return <Questionnaires results={results}/>
-  }
+function renderStartQuiz() {
+
+  const results = responseData.results;
   
+  return <Questionnaires results={results} setStartQuiz={setStartQuiz}/>
+  
+}
   function renderDefaultView() {
     return(
       <main className='main-page'>

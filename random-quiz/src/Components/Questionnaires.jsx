@@ -3,22 +3,21 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 
 function Questionnaires(props) {
-
     //state
-    const [selectedAnswers, setselectedAnswers] = useState({});
+    const [selectedAnswers, setSelectedAnswers] = useState({});
     const [submitted, setSubmitted] = useState(false);
 
     // derived properties
-    const results = props.results
+    let results = props.results
     let score = 0
     
     // event listener
     function handleDataChange(index, e){
         // e.preventDefault();
         const selectedValue = e.target.value
-        
+    
         if (selectedValue) {
-            setselectedAnswers(prev => prev[index] === selectedValue ?
+            setSelectedAnswers(prev => prev[index] === selectedValue ?
                 prev : 
                 {...prev, [index]: selectedValue}
             )
@@ -27,22 +26,21 @@ function Questionnaires(props) {
 
     const handleSubmit = (e) => {
         e.preventDefault()
-
-        setSubmitted(true)    
+            setSubmitted(true)    
     }
 
-    const handlePlayAgain = () => {
-        setselectedAnswers={}
-        setSubmitted = false
+    const handlePlayAgain = (e) => {
+        e.preventDefault()
+        setSelectedAnswers({})
+        setSubmitted(false)
         score = 0
         results = []
-       //TODO: navigate to home
-       return <App />
+    // navigate to home
+        props.setStartQuiz(false)
     }
 
     const questionElement = results.map((item, index) => {
 
-        // const incorrectAndCorrectOptions = incorrectAnswers.toSpliced(randomNum, 0, correctAnswers)
         const incorrectAnswers = item.incorrect_answers
         const correctAnswers   = item.correct_answer
         
